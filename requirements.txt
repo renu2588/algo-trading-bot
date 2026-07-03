@@ -1,0 +1,14 @@
+ccxt
+pandas
+numpy
+pandas-ta
+python-dotenv
+requests
+websocket-client
+loguru
+matplotlib
+plotly
+scipy
+backtesting
+vectorbt
+pytest
