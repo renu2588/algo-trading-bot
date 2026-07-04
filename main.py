@@ -5,34 +5,113 @@ Main Entry Point
 
 from config.config import *
 
-print("=" * 50)
-print("Algo Trading Bot Started")
-print("=" * 50)
+import numpy as np
+import pandas as pd
 
-print(f"Exchange : {EXCHANGE}")
-print(f"Symbol   : {SYMBOL}")
-print(f"Timeframe: {TIMEFRAME}")
-print(f"Paper    : {PAPER_MODE}")
-print(f"Live     : {LIVE_MODE}")
+from config.settings import STRATEGIES
+from strategy.strategy import EMARejectionStrategy
+from strategy.candle import Candle
+
+# ==========================================================
+# BOT INFO
+# ==========================================================
+
+print("=" * 60)
+print("        ALGO TRADING BOT STARTED")
+print("=" * 60)
+
+print(f"Exchange  : {EXCHANGE}")
+print(f"Symbol    : {SYMBOL}")
+print(f"Timeframe : {TIMEFRAME}")
+print(f"Paper     : {PAPER_MODE}")
+print(f"Live      : {LIVE_MODE}")
 
 print("\nSystem Initialized Successfully.")
 
-import pandas as pd
-import numpy as np
+# ==========================================================
+# DUMMY OHLCV DATA
+# (Later this will come from Delta Exchange)
+# ==========================================================
 
-from strategy.strategy import EMARejectionStrategy
+np.random.seed(42)
 
-print("\nLoading Strategy...")
+close = np.random.uniform(100, 200, 500)
 
-# Dummy candle data
-df = pd.DataFrame({
-    "close": np.random.random(500) * 100
-})
+open_price = close + np.random.uniform(-2, 2, 500)
+
+high = np.maximum(open_price, close) + np.random.uniform(0, 3, 500)
+
+low = np.minimum(open_price, close) - np.random.uniform(0, 3, 500)
+
+volume = np.random.randint(100, 1000, 500)
+
+df = pd.DataFrame(
+    {
+        "open": open_price,
+        "high": high,
+        "low": low,
+        "close": close,
+        "volume": volume,
+    }
+)
+
+# ==========================================================
+# LOAD STRATEGY
+# ==========================================================
+
+print("\nLoading Strategy...\n")
 
 strategy = EMARejectionStrategy("BTC")
 
 df = strategy.calculate(df)
 
-print("\nStrategy Loaded Successfully!")
+print("Strategy Loaded Successfully!")
 
-print(df.tail())
+# ==========================================================
+# LOADED STRATEGIES
+# ==========================================================
+
+print("\n")
+print("=" * 60)
+print("Loaded Strategies")
+print("=" * 60)
+
+for name, cfg in STRATEGIES.items():
+
+    print(f"\n{name}")
+    print(f"Symbol      : {cfg['symbol']}")
+    print(f"Timeframe   : {cfg['timeframe']}")
+    print(f"EMA         : {cfg['ema_fast']} / {cfg['ema_slow']}")
+    print(f"Take Profit : {cfg['take_profit_rr']}R")
+    print(f"Leverage    : {cfg['leverage']}x")
+
+# ==========================================================
+# CANDLE ENGINE TEST
+# ==========================================================
+
+print("\n")
+print("=" * 60)
+print("Candle Engine Test")
+print("=" * 60)
+
+print("\nOHLC Data\n")
+
+print(df[["open", "high", "low", "close"]].tail())
+
+print("\nBody\n")
+
+print(Candle.body(df).tail())
+
+print("\nUpper Wick\n")
+
+print(Candle.upper_wick(df).tail())
+
+print("\nLower Wick\n")
+
+print(Candle.lower_wick(df).tail())
+
+print("\n")
+
+print("=" * 60)
+print("Phase 2 Completed Successfully")
+print("=" * 60)
